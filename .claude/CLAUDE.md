@@ -61,7 +61,7 @@ Prioritize readability and auditability - users handle credentials and must be a
 - All URLs and API endpoints as top-level constants - no dynamic URL construction
 - Network communication exclusively with `api.anthropic.com` - no other destinations
 - Credentials used only in HTTP Authorization headers - never log, store, or transmit elsewhere
-- No file write operations - the app is read-only
+- No file write operations beyond the disclosed set: the single-instance lock, the UI-preferences store, the optional autostart entry, and the opt-in `usage_snapshot_path` file (`snapshot.py`: whole-percent readings, reset times and fetch time only - never the token, account details or the raw API response). Any new write must be opt-in and disclosed in README.md and MAC_PORT.md
 - No `eval()`, `exec()`, `compile()`, or dynamic imports - no dynamic code execution
 - No obfuscation - no base64-encoded strings, no encoded URLs or tokens
 - Modular package architecture in `usage_monitor_for_claude/` - small focused modules are easier to audit than one large file
