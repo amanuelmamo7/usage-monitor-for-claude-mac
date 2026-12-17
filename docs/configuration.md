@@ -183,6 +183,35 @@ In `utilization` mode, each bar also shows a thin vertical marker at the elapsed
 }
 ```
 
+## Usage snapshot file
+
+Off by default. When set, the app writes your current usage, rounded to whole percents, to a small JSON file after every successful update, so another tool can read it without your token - for example a Claude session that prints a `before -> after` usage line at the end of each task. Restart the app after changing it.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `usage_snapshot_path` | *(none - disabled)* | File to write the snapshot to. A leading `~/` means your home folder. The folder is created if missing |
+
+```json
+{
+    "usage_snapshot_path": "~/UsageMonitor/usage-snapshot.json"
+}
+```
+
+The file contains only quota names, whole percentages (rounded half up), reset times, the fetch time, and a ready-made summary line - never your token, account details, or the raw API response:
+
+```json
+{
+  "fetched_at": "2026-12-17T15:30:00+00:00",
+  "quotas": {
+    "five_hour": {"pct": 12, "resets_at": "2026-12-17T18:00:00+00:00"},
+    "seven_day": {"pct": 42, "resets_at": "2026-12-21T12:00:00+00:00"}
+  },
+  "line": "5h 12% · 7d 42%"
+}
+```
+
+It is replaced atomically (a reader never sees a half-written file), readable by your user only (`0600`), and left as is when an update fails, so `fetched_at` tells a reader how old the reading is. The app polls every 2-3 minutes and pauses while the computer is idle or locked, so a reading can be a few minutes old.
+
 ## Event commands
 
 Run a shell command when a usage event occurs. See [Event Commands](event-commands.md) for examples and available environment variables.

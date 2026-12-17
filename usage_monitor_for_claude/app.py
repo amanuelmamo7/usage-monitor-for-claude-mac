@@ -29,8 +29,9 @@ from .instance_id import effective_config_dir, is_default_config_dir
 from .settings import (
     ALERT_TIME_AWARE, ALERT_TIME_AWARE_BELOW, ICON_FIELDS, IDLE_PAUSE, NOTIFY_CLAUDE_UPDATE,
     ON_DOUBLE_CLICK_COMMAND, ON_RESET_COMMAND, ON_STARTUP_COMMAND, ON_THRESHOLD_COMMAND,
-    POLL_ERROR, POLL_FAST, POLL_FAST_EXTRA, POLL_INTERVAL, get_alert_thresholds,
+    POLL_ERROR, POLL_FAST, POLL_FAST_EXTRA, POLL_INTERVAL, USAGE_SNAPSHOT_PATH, get_alert_thresholds,
 )
+from .snapshot import maybe_write_snapshot
 from .formatting import elapsed_pct, field_period, format_credits, format_tooltip, parse_field_name, popup_label
 from .i18n import LANGUAGE_NAMES, T
 from .popup import UsagePopup
@@ -645,6 +646,9 @@ class UsageMonitorForClaude:
 
         self._last_response = result.data
         self._render_tray()
+        # Opt-in whole-percent snapshot for external readers; no-op when unset,
+        # skipped for error responses, never raises.
+        maybe_write_snapshot(USAGE_SNAPSHOT_PATH, result.data)
 
         # Handle CLI update notification from token refresh
         if NOTIFY_CLAUDE_UPDATE and result.token_refresh and result.token_refresh.updated:

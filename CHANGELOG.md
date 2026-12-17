@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Opt-in usage snapshot file.** Set `usage_snapshot_path` and the app writes whole-percent usage readings (plus a summary line like `5h 12% · 7d 42%`) to that JSON file after every successful update, so tools such as a Claude session can show usage before and after a task without the token. Off by default; the file never holds the token, account details, or the raw API response.
+
 [Show all code changes](https://github.com/lawyerplayingaround/usage-monitor-for-claude-mac/compare/v1.20.0-fork.6...HEAD)
 
 ## [1.20.0-fork.6] - 2026-07-27
