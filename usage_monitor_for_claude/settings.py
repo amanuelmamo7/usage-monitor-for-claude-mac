@@ -34,7 +34,7 @@ __all__ = [
     'LANGUAGE', 'MAX_BACKOFF', 'NOTIFY_CLAUDE_UPDATE',
     'ON_DOUBLE_CLICK_COMMAND', 'ON_RESET_COMMAND', 'ON_STARTUP_COMMAND', 'ON_THRESHOLD_COMMAND',
     'POLL_ERROR', 'POLL_FAST', 'POLL_FAST_EXTRA', 'POLL_INTERVAL',
-    'POPUP_FIELDS', 'SETTINGS_FILENAME', 'TIME_FORMAT', 'TOOLTIP_FIELDS',
+    'POPUP_FIELDS', 'SETTINGS_FILENAME', 'TIME_FORMAT', 'TOOLTIP_FIELDS', 'USAGE_SNAPSHOT_PATH',
     'get_alert_thresholds',
 ]
 
@@ -148,6 +148,11 @@ def _validate(data: dict, path: Path) -> dict:
                 drop.append(key)
             elif not (1 <= value <= 100):
                 errors.append(f'  {key}: must be between 1 and 100, got {value}')
+                drop.append(key)
+
+        elif key == 'usage_snapshot_path':
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f'  {key}: expected a non-empty path string')
                 drop.append(key)
 
         elif key in _STRING_KEYS:
@@ -403,6 +408,19 @@ TIME_FORMAT: str = _S.get('time_format', _SYSTEM_TIME_FORMAT)
 # addition to the auto-detected native binary and the IDE extensions, and never
 # take part in authentication (see claude_cli.py).
 CLI_COMMAND: dict[str, list[str]] = _S.get('cli_command', {})
+
+# Opt-in usage snapshot file (whole-percent readings for external tools such
+# as a Claude session's per-task usage line).  None = disabled (the default).
+def _snapshot_path(value: str | None) -> Path | None:
+    """Resolve the ``usage_snapshot_path`` setting; a leading ``~/`` means the home folder."""
+    if not value:
+        return None
+    if value == '~' or value.startswith('~/'):
+        return Path.home() / value[2:]
+    return Path(value)
+
+
+USAGE_SNAPSHOT_PATH: Path | None = _snapshot_path(_S.get('usage_snapshot_path'))
 
 # Event commands
 ON_DOUBLE_CLICK_COMMAND: list[str] = _S.get('on_double_click_command', [])

@@ -415,6 +415,10 @@ namespace ``http://www.w3.org`` (used by ``plistlib``) - benign.
   ``preferences.py`` when the user changes them from the menu.  Not a Python
   file write (an AppKit API call), so it does not appear in the ``grep``
   below.  No credentials, no usage data.
+- the file named by the opt-in ``usage_snapshot_path`` setting (off by
+  default) - whole-percent usage readings, reset times and the fetch
+  time, written atomically with ``0600`` permissions in ``snapshot.py``.
+  No token, no account details, no raw API response.
 - ``~/Library/LaunchAgents/com.usage-monitor-for-claude.plist`` -
   written only when the user explicitly toggles "Start at login".
   Contains the literal label, ``sys.executable`` path, ``RunAtLoad`` /
